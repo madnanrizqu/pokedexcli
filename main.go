@@ -2,7 +2,7 @@ package main
 
 func main() {
 	cfg := &config{
-		commands: getCommands(),
+		Commands: getCommands(),
 	}
 	startRepl(cfg)
 }

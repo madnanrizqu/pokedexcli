@@ -8,7 +8,9 @@ import (
 )
 
 type config struct {
-	commands map[string]cliCommand
+	Commands map[string]cliCommand
+	nextUrl *string
+	prevUrl *string
 }
 
 func startRepl(cfg *config) {
@@ -22,7 +24,7 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-		command, ok := cfg.commands[words[0]]
+		command, ok := cfg.Commands[words[0]]
 		if ok == false {
 			fmt.Println("Unknown command")
 			continue
@@ -57,6 +59,16 @@ func getCommands() map[string]cliCommand {
 			name:			"help",
 			description:	"Display a help message",
 			callback:		commandHelp,
+		},
+		"map": {
+			name:			"map",
+			description:	"Display first/next location area",
+			callback:		commandMap,
+		},
+		"mapb": {
+			name:			"mapb",
+			description:	"Display prev location area",
+			callback:		commandMapB,
 		},
 	}
 }
