@@ -5,7 +5,7 @@ import (
 	"bufio"
 	"os"
 	"strings"
-	"github.com/madnanrizqu/pokedexcli/pokeapi"
+	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 )
 
 type config struct {

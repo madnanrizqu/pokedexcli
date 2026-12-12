@@ -2,7 +2,7 @@ package main
 
 import (
 	"time"
-	"github.com/madnanrizqu/pokedexcli/pokeapi"
+	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 )
 
 func main() {
