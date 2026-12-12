@@ -5,12 +5,14 @@ import (
 	"bufio"
 	"os"
 	"strings"
+	"github.com/madnanrizqu/pokedexcli/pokeapi"
 )
 
 type config struct {
 	Commands map[string]cliCommand
 	nextUrl *string
 	prevUrl *string
+	pokeapiClient pokeapi.Client
 }
 
 func startRepl(cfg *config) {

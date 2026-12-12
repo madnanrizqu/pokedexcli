@@ -10,19 +10,16 @@ func commandMap(cfg *config) error {
 		return errors.New("you're on the last page")
 	}
 
-	res, err := getLocationAreas(cfg.nextUrl)
+	res, err := cfg.pokeapiClient.ListLocations(cfg.nextUrl)
 	if err != nil {
 		return err
 	}
+
+	cfg.nextUrl = res.Next
+	cfg.prevUrl = res.Previous
 	
-	for _, locationArea := range res.LocationAreas {
-		fmt.Println(locationArea)
-	}
-	if res.Urls.nextUrl != nil {
-		cfg.nextUrl = res.Urls.nextUrl
-	}
-	if res.Urls.prevUrl != nil {
-		cfg.prevUrl = res.Urls.prevUrl
+	for _, loc := range res.Results {
+		fmt.Println(loc.Name)
 	}
 
 	return nil
@@ -33,19 +30,16 @@ func commandMapB(cfg *config) error {
 		return errors.New("you're on the first page")
 	}
 
-	res, err := getLocationAreas(cfg.prevUrl)
+	res, err := cfg.pokeapiClient.ListLocations(cfg.prevUrl)
 	if err != nil {
 		return err
 	}
-	
-	for _, locationArea := range res.LocationAreas {
-		fmt.Println(locationArea)
-	}
-	if res.Urls.nextUrl != nil {
-		cfg.nextUrl = res.Urls.nextUrl
-	}
-	if res.Urls.prevUrl != nil {
-		cfg.prevUrl = res.Urls.prevUrl
+
+	cfg.nextUrl = res.Next
+	cfg.prevUrl = res.Previous
+
+	for _, loc := range res.Results {
+		fmt.Println(loc.Name)
 	}
 
 	return nil
