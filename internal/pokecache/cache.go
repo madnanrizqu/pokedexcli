@@ -27,6 +27,6 @@ func (c Cache) Get(key string) ([]byte, bool) {
 func NewCache() Cache {
 	return Cache{
 		memory: map[string][]byte{},
-		mu: &sync.Mutex{},
+		mu: &sync.RWMutex{},
 	}
 }
