@@ -3,14 +3,92 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
+	"strconv"
+	"strings"
 )
 
+// commandExplore with an argument goes straight to a location; with no
+// argument it opens a chooser so the player never has to type (or know) an
+// area's name.
 func commandExplore(cfg *config, args ...string) error {
-	if len(args) != 1 {
-		return errors.New("you must provide a location name")
+	if len(args) > 1 {
+		return errors.New("usage: explore [location_name]")
+	}
+	if len(args) == 1 {
+		return exploreArea(cfg, args[0])
+	}
+	return browseAreas(cfg)
+}
+
+// browseAreas pages through location areas and lets the player pick one by
+// number. It reads input itself, which is why config carries a readLine
+// function: tests can hand it a scripted sequence of answers.
+func browseAreas(cfg *config) error {
+	if cfg.readLine == nil {
+		return errors.New("interactive browsing is not available here")
 	}
 
-	name := args[0]
+	var pageURL *string
+	for {
+		res, err := cfg.pokeapiClient.ListLocations(pageURL)
+		if err != nil {
+			return err
+		}
+		if len(res.Results) == 0 {
+			return errors.New("no areas found")
+		}
+
+		fmt.Fprintf(cfg.out, "Areas (%d shown):\n", len(res.Results))
+		for i, loc := range res.Results {
+			fmt.Fprintf(cfg.out, "  %d. %s\n", i+1, loc.Name)
+		}
+		fmt.Fprintln(cfg.out, "Type a number to explore, left/right to page, or q to stop.")
+
+		line, err := cfg.readLine()
+		if err == io.EOF {
+			fmt.Fprintln(cfg.out)
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+
+		choice := strings.ToLower(strings.TrimSpace(line))
+		switch choice {
+		case "q", "quit", "exit", "":
+			return nil
+
+		case "left", "l", "back", "b":
+			if res.Previous == nil {
+				fmt.Fprintln(cfg.out, "You're already on the first page.")
+				continue
+			}
+			pageURL = res.Previous
+			continue
+
+		case "right", "r", "next", "n":
+			if res.Next == nil {
+				fmt.Fprintln(cfg.out, "You're already on the last page.")
+				continue
+			}
+			pageURL = res.Next
+			continue
+		}
+
+		// Anything else is either an index into the current page or a typo.
+		index, err := strconv.Atoi(choice)
+		if err != nil || index < 1 || index > len(res.Results) {
+			fmt.Fprintf(cfg.out, "Pick a number between 1 and %d, or left/right.\n", len(res.Results))
+			continue
+		}
+		return exploreArea(cfg, res.Results[index-1].Name)
+	}
+}
+
+// exploreArea prints what lives in a location. Shared by the direct
+// `explore <name>` form and the chooser, so the output cannot drift apart.
+func exploreArea(cfg *config, name string) error {
 	res, err := cfg.pokeapiClient.Location(name)
 	if err != nil {
 		return err

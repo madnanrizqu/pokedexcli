@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"math/rand"
 	"strings"
 	"testing"
@@ -21,6 +22,20 @@ func newTestConfig() (*config, *bytes.Buffer) {
 		rng:      rand.New(rand.NewSource(1)),
 	}
 	return cfg, &out
+}
+
+// withScriptedInput makes a config answer prompts from a fixed script, so a
+// command that reads input mid-flight can be tested without a terminal.
+func withScriptedInput(cfg *config, answers ...string) {
+	i := 0
+	cfg.readLine = func() (string, error) {
+		if i >= len(answers) {
+			return "", io.EOF
+		}
+		answer := answers[i]
+		i++
+		return answer, nil
+	}
 }
 
 func TestCommandExitSignalsShutdownWithoutKillingTheProcess(t *testing.T) {

@@ -26,6 +26,10 @@ type config struct {
 	// savePath is where progress is written; empty disables persistence,
 	// which is what tests want so they never touch the real save file.
 	savePath string
+	// readLine lets a command prompt for input itself (the explore chooser).
+	// It is a function field so tests can supply scripted answers instead
+	// of a real terminal.
+	readLine func() (string, error)
 }
 
 // savePokedex persists progress if a path is configured. A failure is
@@ -48,6 +52,7 @@ var errExit = errors.New("exit requested")
 
 func startRepl(cfg *config) {
 	reader := newLineReader(os.Stdin, cfg.out)
+	cfg.readLine = reader.readLine
 	for {
 		line, err := reader.readLine()
 		if err == io.EOF {
@@ -119,8 +124,8 @@ func getCommands() map[string]cliCommand {
 			callback:    commandMapB,
 		},
 		"explore": {
-			name:        "explore <location_name>",
-			description: "Explore an area looking for pokemons",
+			name:        "explore [location_name]",
+			description: "Browse areas, or explore one directly",
 			callback:    commandExplore,
 		},
 		"catch": {

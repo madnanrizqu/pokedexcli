@@ -93,3 +93,17 @@ func TestPokemonDoesNotCacheFailures(t *testing.T) {
 		t.Errorf("server hit %d times, want 2 — a failure must not be cached", calls)
 	}
 }
+
+// TestWithBaseURLOverridesTheClientRoot covers the Option path in NewClient,
+// which the other tests bypass by setting the field directly.
+func TestWithBaseURLOverridesTheClientRoot(t *testing.T) {
+	const custom = "https://example.invalid/api/v2"
+
+	if got := NewClient(time.Second, time.Second, WithBaseURL(custom)).baseURL; got != custom {
+		t.Errorf("baseURL = %q, want %q", got, custom)
+	}
+	// With no option the default must still apply.
+	if got := NewClient(time.Second, time.Second).baseURL; got != defaultBaseURL {
+		t.Errorf("baseURL = %q, want the default %q", got, defaultBaseURL)
+	}
+}
