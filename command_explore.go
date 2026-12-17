@@ -6,6 +6,8 @@ import (
 	"io"
 	"strconv"
 	"strings"
+
+	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 )
 
 // commandExplore with an argument goes straight to a location; with no
@@ -104,5 +106,60 @@ func exploreArea(cfg *config, name string) error {
 		fmt.Fprintf(cfg.out, "- %s\n", enc.Pokemon.Name)
 	}
 
-	return nil
+	return rollForEncounter(cfg, res.PokemonEncounters)
+}
+
+// rollForEncounter gives exploring a chance to end in a wild pokemon jumping
+// out at the player, with a prompt to act on it immediately.
+func rollForEncounter(cfg *config, encounters []pokeapi.PokemonEncounter) error {
+	if len(encounters) == 0 {
+		return nil
+	}
+	if cfg.rng.Float64() >= cfg.encounterChance {
+		return nil
+	}
+
+	// Pick uniformly from what actually lives here, so the encounter is
+	// plausible for the area rather than a global random species.
+	wild := encounters[cfg.rng.Intn(len(encounters))].Pokemon.Name
+	fmt.Fprintf(cfg.out, "A wild %s appeared!\n", wild)
+
+	if cfg.readLine == nil {
+		// Nothing to prompt with (tests, or a scripted pipe): just report
+		// the sighting and let the player type catch/battle themselves.
+		return nil
+	}
+
+	fmt.Fprintln(cfg.out, "What will you do? (catch / battle / run)")
+	answer, err := cfg.readLine()
+	if err != nil {
+		// End of input: leave the encounter announced but unanswered.
+		return nil
+	}
+
+	switch strings.ToLower(strings.TrimSpace(answer)) {
+	case "catch", "c":
+		return commandCatch(cfg, wild)
+
+	case "battle", "b":
+		return startEncounterBattle(cfg, wild)
+
+	case "run", "r", "":
+		fmt.Fprintf(cfg.out, "You got away from %s\n", wild)
+		return nil
+
+	default:
+		fmt.Fprintln(cfg.out, "You hesitated and it got away.")
+		return nil
+	}
+}
+
+// startEncounterBattle fights the wild pokemon with the first party member,
+// which is the party's lead — the same convention the games use.
+func startEncounterBattle(cfg *config, wild string) error {
+	members := cfg.pokedex.Party()
+	if len(members) == 0 {
+		return errors.New("you have no pokemon in your party to battle with")
+	}
+	return commandBattle(cfg, members[0].Name, wild)
 }

@@ -31,6 +31,8 @@ func main() {
 		out:           os.Stdout,
 		rng:           rand.New(rand.NewSource(time.Now().UnixNano())),
 		savePath:      savePath,
+		// Two explores out of five end in something jumping out at you.
+		encounterChance: 0.4,
 	}
 	startRepl(cfg)
 }

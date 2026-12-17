@@ -30,6 +30,10 @@ type config struct {
 	// It is a function field so tests can supply scripted answers instead
 	// of a real terminal.
 	readLine func() (string, error)
+	// encounterChance is the probability that exploring an area triggers a
+	// wild encounter. Kept on config so tests can force (or forbid) one
+	// instead of hoping the dice land a certain way.
+	encounterChance float64
 }
 
 // savePokedex persists progress if a path is configured. A failure is
