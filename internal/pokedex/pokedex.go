@@ -1,6 +1,8 @@
 package pokedex
 
 import (
+	"time"
+
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 )
 
@@ -9,10 +11,15 @@ type Pokedex struct {
 	// party holds names, not copies, so level-ups seen in the pokedex are
 	// the same objects the battle awards XP to.
 	party []string
+	// evolveAfter and now make the evolution clock injectable: tests advance
+	// time by swapping the function rather than sleeping.
+	evolveAfter time.Duration
+	now         func() time.Time
 }
 
 func (p *Pokedex) Add(res pokeapi.RespShallowPokemon) {
 	pokemon := FromAPI(res)
+	pokemon.CaughtAt = p.now() // start the evolution timer at catch time
 	p.pokemons[pokemon.Name] = pokemon
 }
 
@@ -35,12 +42,20 @@ type Pokemon struct {
 	// defaultLevel rather than 1, matching the games' "you found a real one".
 	Level int
 	XP    int
+	// CaughtAt starts the evolution timer.
+	CaughtAt time.Time
 }
 
-func NewPokedex() *Pokedex {
-	return &Pokedex{
-		pokemons: map[string]Pokemon{},
+func NewPokedex(opts ...Option) *Pokedex {
+	p := &Pokedex{
+		pokemons:    map[string]Pokemon{},
+		evolveAfter: DefaultEvolveAfter,
+		now:         time.Now,
 	}
+	for _, opt := range opts {
+		opt(p)
+	}
+	return p
 }
 
 // FromAPI flattens a raw PokeAPI response into the domain's Pokemon type.

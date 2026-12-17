@@ -142,5 +142,10 @@ func getCommands() map[string]cliCommand {
 			description: "Remove a pokemon from your party",
 			callback:    commandRemove,
 		},
+		"evolve": {
+			name:        "evolve [pokemon_name]",
+			description: "Evolve pokemon whose timer has elapsed",
+			callback:    commandEvolve,
+		},
 	}
 }
