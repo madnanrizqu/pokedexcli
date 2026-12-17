@@ -1,20 +1,20 @@
 package main
 
 import (
-	"fmt"
 	"bufio"
-	"os"
-	"strings"
+	"fmt"
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
+	"os"
+	"strings"
 )
 
 type config struct {
-	Commands map[string]cliCommand
-	nextUrl *string
-	prevUrl *string
+	Commands      map[string]cliCommand
+	nextUrl       *string
+	prevUrl       *string
 	pokeapiClient pokeapi.Client
-	pokedex pokedex.Pokedex
+	pokedex       pokedex.Pokedex
 }
 
 func startRepl(cfg *config) {
@@ -34,7 +34,6 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-
 		args := []string{}
 		if len(words) > 1 {
 			args = words[1:]
@@ -48,56 +47,56 @@ func startRepl(cfg *config) {
 
 func cleanInput(text string) []string {
 	lowered := strings.ToLower(text)
-	return strings.Fields(lowered)	
+	return strings.Fields(lowered)
 }
 
 type cliCommand struct {
-	name			string
-	description		string
-	callback		func(*config, ...string) error 	
+	name        string
+	description string
+	callback    func(*config, ...string) error
 }
 
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"exit": {
-			name:			"exit",
-			description:	"Exit the Pokedex",
-			callback:		commandExit,
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
 		},
 		"help": {
-			name:			"help",
-			description:	"Display a help message",
-			callback:		commandHelp,
+			name:        "help",
+			description: "Display a help message",
+			callback:    commandHelp,
 		},
 		"map": {
-			name:			"map",
-			description:	"Display first/next location area",
-			callback:		commandMap,
+			name:        "map",
+			description: "Display first/next location area",
+			callback:    commandMap,
 		},
 		"mapb": {
-			name:			"mapb",
-			description:	"Display prev location area",
-			callback:		commandMapB,
+			name:        "mapb",
+			description: "Display prev location area",
+			callback:    commandMapB,
 		},
 		"explore": {
-			name:			"explore <location_name>",
-			description:	"Explore an area looking for pokemons",
-			callback:		commandExplore,
+			name:        "explore <location_name>",
+			description: "Explore an area looking for pokemons",
+			callback:    commandExplore,
 		},
 		"catch": {
-			name:			"catch <pokemon_name>",
-			description:	"Catching a pokemon",
-			callback:		commandCatch,
+			name:        "catch <pokemon_name>",
+			description: "Catching a pokemon",
+			callback:    commandCatch,
 		},
 		"inspect": {
-			name:			"inspect <pokemon_name>",
-			description:	"Inspect a caught pokemon",
-			callback:		commandInspect,
+			name:        "inspect <pokemon_name>",
+			description: "Inspect a caught pokemon",
+			callback:    commandInspect,
 		},
 		"pokedex": {
-			name:			"pokedex",
-			description:	"List every caught pokemons",
-			callback:		commandPokedex,
+			name:        "pokedex",
+			description: "List every caught pokemons",
+			callback:    commandPokedex,
 		},
 	}
 }

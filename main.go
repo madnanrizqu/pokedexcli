@@ -1,20 +1,19 @@
 package main
 
 import (
-	"time"
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
+	"time"
 )
 
 func main() {
-	client := pokeapi.NewClient(5 * time.Second, 5 * time.Minute)
+	client := pokeapi.NewClient(5*time.Second, 5*time.Minute)
 	pokedex := pokedex.NewPokedex()
 
 	cfg := &config{
-		Commands:       getCommands(),
+		Commands:      getCommands(),
 		pokeapiClient: client,
-		pokedex: pokedex,
+		pokedex:       pokedex,
 	}
 	startRepl(cfg)
 }
-

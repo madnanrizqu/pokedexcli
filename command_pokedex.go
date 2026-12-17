@@ -9,7 +9,7 @@ func commandPokedex(cfg *config, args ...string) error {
 	if len(pokemons) == 0 {
 		return fmt.Errorf("you have not caught any pokemon")
 	}
-	
+
 	fmt.Println("Your Pokedex: ")
 	for k, _ := range pokemons {
 		fmt.Printf("  - %v\n", k)

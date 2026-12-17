@@ -27,11 +27,11 @@ func (p *Pokedex) GetAll() map[string]Pokemon {
 }
 
 type Pokemon struct {
-	Name string
+	Name   string
 	Height int
 	Weight int
-	Stats map[string]int
-	Types []string
+	Stats  map[string]int
+	Types  []string
 }
 
 func NewPokedex() Pokedex {
@@ -52,10 +52,10 @@ func respShallowPokemonToPokemon(res pokeapi.RespShallowPokemon) Pokemon {
 	}
 
 	return Pokemon{
-		Name: res.Name,
+		Name:   res.Name,
 		Height: res.Height,
 		Weight: res.Weight,
-		Stats: stats,
-		Types: types,
+		Stats:  stats,
+		Types:  types,
 	}
 }

@@ -15,7 +15,7 @@ func commandInspect(cfg *config, args ...string) error {
 	if !ok {
 		return fmt.Errorf("you have not caught that pokemon")
 	}
-	
+
 	fmt.Printf("Name: %v\n", pokemon.Name)
 	fmt.Printf("Height: %v\n", pokemon.Height)
 	fmt.Printf("Weight: %v\n", pokemon.Weight)
@@ -23,7 +23,7 @@ func commandInspect(cfg *config, args ...string) error {
 	for k, v := range pokemon.Stats {
 		fmt.Printf("   - %s: %v\n", k, v)
 	}
-	fmt.Printf("Types: \n",)
+	fmt.Printf("Types: \n")
 	for _, v := range pokemon.Types {
 		fmt.Printf("   - %v \n", v)
 	}

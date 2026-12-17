@@ -16,7 +16,7 @@ func commandCatch(cfg *config, args ...string) error {
 	if err != nil {
 		return err
 	}
-	
+
 	fmt.Printf("Throwing a Pokeball at %s...\n", name)
 	if catchPokemon(res.BaseExperience) {
 		fmt.Printf("%s was caught!\n", name)
@@ -29,10 +29,11 @@ func commandCatch(cfg *config, args ...string) error {
 }
 
 // From Eternatus that has highest base experience that makes sense
-const MaxPokemonBaseExp = 345.0 
+const MaxPokemonBaseExp = 345.0
+
 func catchPokemon(pokemonBaseExp int) bool {
-	pokemonDifficultyFactor := 1.0 - float64(pokemonBaseExp) / MaxPokemonBaseExp
+	pokemonDifficultyFactor := 1.0 - float64(pokemonBaseExp)/MaxPokemonBaseExp
 	luckFactor := rand.Float64()
 
-	return (pokemonDifficultyFactor + luckFactor) / 2 > 0.5
+	return (pokemonDifficultyFactor+luckFactor)/2 > 0.5
 }

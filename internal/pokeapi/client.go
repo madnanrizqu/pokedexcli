@@ -1,14 +1,14 @@
-package pokeapi 
+package pokeapi
 
 import (
+	"github.com/madnanrizqu/pokedexcli/internal/pokecache"
 	"net/http"
 	"time"
-	"github.com/madnanrizqu/pokedexcli/internal/pokecache"
 )
 
 type Client struct {
 	httpClient http.Client
-	cache pokecache.Cache
+	cache      pokecache.Cache
 }
 
 func NewClient(timeout, cacheInterval time.Duration) Client {
