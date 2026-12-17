@@ -11,6 +11,8 @@ type Pokedex struct {
 	// party holds names, not copies, so level-ups seen in the pokedex are
 	// the same objects the battle awards XP to.
 	party []string
+	// balls is the player's capture inventory, persisted with everything else.
+	balls map[string]int
 	// evolveAfter and now make the evolution clock injectable: tests advance
 	// time by swapping the function rather than sleeping.
 	evolveAfter time.Duration
@@ -49,6 +51,7 @@ type Pokemon struct {
 func NewPokedex(opts ...Option) *Pokedex {
 	p := &Pokedex{
 		pokemons:    map[string]Pokemon{},
+		balls:       starterKit(),
 		evolveAfter: DefaultEvolveAfter,
 		now:         time.Now,
 	}

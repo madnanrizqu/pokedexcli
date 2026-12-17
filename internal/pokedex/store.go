@@ -19,6 +19,7 @@ import (
 type savedPokedex struct {
 	Pokemons map[string]Pokemon `json:"pokemons"`
 	Party    []string           `json:"party"`
+	Balls    map[string]int     `json:"balls"`
 }
 
 // MarshalJSON exposes Pokedex as the savedPokedex shape.
@@ -26,6 +27,7 @@ func (p Pokedex) MarshalJSON() ([]byte, error) {
 	return json.Marshal(savedPokedex{
 		Pokemons: p.pokemons,
 		Party:    p.party,
+		Balls:    p.balls,
 	})
 }
 
@@ -44,6 +46,14 @@ func (p *Pokedex) UnmarshalJSON(data []byte) error {
 		p.pokemons = map[string]Pokemon{}
 	}
 	p.party = saved.Party
+
+	// A nil inventory means either a brand-new save or one written before
+	// balls existed. Grant the starter kit in both cases: a player who loads
+	// an older save must not be left with no way to catch anything.
+	p.balls = saved.Balls
+	if p.balls == nil {
+		p.balls = starterKit()
+	}
 	return nil
 }
 

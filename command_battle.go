@@ -53,6 +53,16 @@ func commandBattle(cfg *config, args ...string) error {
 	if levels > 0 {
 		fmt.Fprintf(cfg.out, "%s grew to level %d!\n", mon.Name, mon.Level)
 	}
+	awardBall(cfg, "for winning the battle")
 	cfg.savePokedex()
 	return nil
+}
+
+// awardBall hands the player a random ball. Excluding the master ball keeps
+// guaranteed catches rare; without a steady supply of balls the player could
+// run dry and be unable to catch anything again.
+func awardBall(cfg *config, reason string) {
+	ball := pokedex.RandomBall(cfg.rng.Float64(), true)
+	cfg.pokedex.AddBalls(ball.Name, 1)
+	fmt.Fprintf(cfg.out, "You found a %s %s!\n", ball.Name, reason)
 }

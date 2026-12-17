@@ -8,7 +8,11 @@ import (
 	"strings"
 
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
+	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
 )
+
+// ballFindChance is how often exploring turns up a discarded ball.
+const ballFindChance = 0.15
 
 // commandExplore with an argument goes straight to a location; with no
 // argument it opens a chooser so the player never has to type (or know) an
@@ -104,6 +108,16 @@ func exploreArea(cfg *config, name string) error {
 	fmt.Fprintln(cfg.out, "Found Pokemon:")
 	for _, enc := range res.PokemonEncounters {
 		fmt.Fprintf(cfg.out, "- %s\n", enc.Pokemon.Name)
+	}
+
+	// Scavenging needs no pokemon at all, so a player who has spent their
+	// whole supply can still recover instead of being soft-locked out of
+	// ever catching again.
+	if cfg.rng.Float64() < ballFindChance {
+		ball := pokedex.RandomBall(cfg.rng.Float64(), true)
+		cfg.pokedex.AddBalls(ball.Name, 1)
+		fmt.Fprintf(cfg.out, "You found a %s on the ground!\n", ball.Name)
+		cfg.savePokedex()
 	}
 
 	return rollForEncounter(cfg, res.PokemonEncounters)

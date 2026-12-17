@@ -3,6 +3,8 @@ package main
 import (
 	"math/rand"
 	"testing"
+
+	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
 )
 
 // seededRng returns a generator pinned to a fixed seed so a test that asserts
@@ -11,12 +13,27 @@ func seededRng() *rand.Rand {
 	return rand.New(rand.NewSource(42))
 }
 
+func ball(t *testing.T, name string) pokedex.Ball {
+	t.Helper()
+	b, ok := pokedex.LookupBall(name)
+	if !ok {
+		t.Fatalf("no ball named %q", name)
+	}
+	return b
+}
+
 func TestCatchPokemonImpossibleForAbsurdBaseExperience(t *testing.T) {
-	// difficulty = 1 - baseExp/345 is hugely negative, so difficulty + luck
-	// can never clear 1 no matter what the dice say.
+	// difficulty = 1 - baseExp/345 is hugely negative, so even a 2x ball
+	// cannot clear the threshold no matter what the dice say.
+	pokeball := ball(t, "pokeball")
+	ultraball := ball(t, "ultraball")
+
 	for i := 0; i < 1000; i++ {
-		if catchPokemon(100_000, seededRng()) {
-			t.Fatal("catchPokemon(100000) = true, want false")
+		if catchPokemon(100_000, pokeball, seededRng()) {
+			t.Fatal("catchPokemon(pokeball) = true, want false")
+		}
+		if catchPokemon(100_000, ultraball, seededRng()) {
+			t.Fatal("catchPokemon(ultraball) = true, want false")
 		}
 	}
 }
@@ -27,7 +44,7 @@ func TestCatchPokemonAlmostAlwaysSucceedsForZeroBaseExperience(t *testing.T) {
 	// signal, not a flaky test.
 	misses := 0
 	for i := 0; i < 1000; i++ {
-		if !catchPokemon(0, seededRng()) {
+		if !catchPokemon(0, ball(t, "pokeball"), seededRng()) {
 			misses++
 		}
 	}
@@ -43,7 +60,7 @@ func TestCatchPokemonIsProbabilistic(t *testing.T) {
 	succeeded := 0
 	const runs = 2000
 	for i := 0; i < runs; i++ {
-		if catchPokemon(172, rand.New(rand.NewSource(int64(i)))) {
+		if catchPokemon(172, ball(t, "pokeball"), rand.New(rand.NewSource(int64(i)))) {
 			succeeded++
 		}
 	}
@@ -52,12 +69,48 @@ func TestCatchPokemonIsProbabilistic(t *testing.T) {
 	}
 }
 
+func TestABetterBallRaisesTheCatchRate(t *testing.T) {
+	// Same base experience, same seeds: only the ball differs, so the
+	// better ball must win at least as often — and here, strictly more.
+	const baseExp = 172
+	const runs = 2000
+
+	count := func(name string) int {
+		caught := 0
+		for i := 0; i < runs; i++ {
+			if catchPokemon(baseExp, ball(t, name), rand.New(rand.NewSource(int64(i)))) {
+				caught++
+			}
+		}
+		return caught
+	}
+
+	pokeball := count("pokeball")
+	greatball := count("greatball")
+	ultraball := count("ultraball")
+
+	if !(pokeball < greatball && greatball < ultraball) {
+		t.Errorf("catch rates not monotonic: pokeball=%d greatball=%d ultraball=%d",
+			pokeball, greatball, ultraball)
+	}
+}
+
+func TestMasterBallAlwaysCatches(t *testing.T) {
+	master := ball(t, "masterball")
+	for i := 0; i < 1000; i++ {
+		if !catchPokemon(100_000, master, seededRng()) {
+			t.Fatal("the master ball must never fail")
+		}
+	}
+}
+
 func TestCatchPokemonIsReproducibleForAGivenSeed(t *testing.T) {
+	target := ball(t, "greatball")
 	run := func() []bool {
 		rng := rand.New(rand.NewSource(7))
 		out := make([]bool, 50)
 		for i := range out {
-			out[i] = catchPokemon(172, rng)
+			out[i] = catchPokemon(172, target, rng)
 		}
 		return out
 	}
