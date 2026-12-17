@@ -127,5 +127,20 @@ func getCommands() map[string]cliCommand {
 			description: "Fight a wild pokemon with one you have caught",
 			callback:    commandBattle,
 		},
+		"party": {
+			name:        "party",
+			description: "Show the pokemon travelling with you",
+			callback:    commandParty,
+		},
+		"add": {
+			name:        "add <pokemon_name>",
+			description: "Add a caught pokemon to your party",
+			callback:    commandAdd,
+		},
+		"remove": {
+			name:        "remove <pokemon_name>",
+			description: "Remove a pokemon from your party",
+			callback:    commandRemove,
+		},
 	}
 }

@@ -6,6 +6,9 @@ import (
 
 type Pokedex struct {
 	pokemons map[string]Pokemon
+	// party holds names, not copies, so level-ups seen in the pokedex are
+	// the same objects the battle awards XP to.
+	party []string
 }
 
 func (p *Pokedex) Add(res pokeapi.RespShallowPokemon) {
@@ -28,6 +31,10 @@ type Pokemon struct {
 	Weight int
 	Stats  map[string]int
 	Types  []string
+	// Level and XP track growth; a pokemon caught from the wild starts at
+	// defaultLevel rather than 1, matching the games' "you found a real one".
+	Level int
+	XP    int
 }
 
 func NewPokedex() *Pokedex {
@@ -56,5 +63,6 @@ func FromAPI(res pokeapi.RespShallowPokemon) Pokemon {
 		Weight: res.Weight,
 		Stats:  stats,
 		Types:  types,
+		Level:  defaultLevel,
 	}
 }

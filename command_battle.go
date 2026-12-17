@@ -35,10 +35,23 @@ func commandBattle(cfg *config, args ...string) error {
 		return err
 	}
 
-	if winner.Name == yourFighter.Name {
-		fmt.Fprintf(cfg.out, "%s won the battle!\n", winner.Name)
-	} else {
+	if winner.Name != yourFighter.Name {
 		fmt.Fprintf(cfg.out, "%s lost the battle...\n", yourFighter.Name)
+		return nil
+	}
+
+	fmt.Fprintf(cfg.out, "%s won the battle!\n", winner.Name)
+
+	// Winning pays out a flat XP grant; level-ups come from the threshold in
+	// GainXP. A level-up is reported loudly because it changes stats.
+	mon, levels, err := cfg.pokedex.AwardXP(yours.Name, xpPerWin)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(cfg.out, "%s gained %d XP (%d/%d to the next level)\n",
+		mon.Name, xpPerWin, mon.XP, mon.XPToNextLevel())
+	if levels > 0 {
+		fmt.Fprintf(cfg.out, "%s grew to level %d!\n", mon.Name, mon.Level)
 	}
 	return nil
 }

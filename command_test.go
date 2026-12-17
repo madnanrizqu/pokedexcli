@@ -207,3 +207,80 @@ func pokemonFixture(name string) pokeapi.RespShallowPokemon {
 		},
 	}
 }
+
+func TestCommandPartyErrorsWhenEmpty(t *testing.T) {
+	cfg, _ := newTestConfig()
+
+	err := commandParty(cfg)
+	if err == nil {
+		t.Fatal("commandParty() error = nil on an empty party")
+	}
+	if !strings.Contains(err.Error(), "empty") {
+		t.Errorf("error = %q, want an 'empty' message", err)
+	}
+}
+
+func TestCommandAddAndRemoveManageTheParty(t *testing.T) {
+	cfg, out := newTestConfig()
+	cfg.pokedex.Add(pokemonFixture("pikachu"))
+
+	if err := commandAdd(cfg, "pikachu"); err != nil {
+		t.Fatalf("commandAdd() error = %v", err)
+	}
+	if !strings.Contains(out.String(), "joined your party") {
+		t.Errorf("output = %q, want a join message", out.String())
+	}
+
+	if err := commandRemove(cfg, "pikachu"); err != nil {
+		t.Fatalf("commandRemove() error = %v", err)
+	}
+	if !strings.Contains(out.String(), "left your party") {
+		t.Errorf("output = %q, want a leave message", out.String())
+	}
+}
+
+func TestCommandAddRejectsAnUncaughtPokemon(t *testing.T) {
+	cfg, _ := newTestConfig()
+
+	if err := commandAdd(cfg, "mewtwo"); err == nil {
+		t.Fatal("commandAdd() error = nil for a pokemon never caught")
+	}
+}
+
+func TestCommandRemoveRejectsANonMember(t *testing.T) {
+	cfg, _ := newTestConfig()
+	cfg.pokedex.Add(pokemonFixture("pikachu"))
+
+	if err := commandRemove(cfg, "pikachu"); err == nil {
+		t.Fatal("commandRemove() error = nil for a pokemon not in the party")
+	}
+}
+
+func TestCommandAddRequiresExactlyOneArgument(t *testing.T) {
+	cfg, _ := newTestConfig()
+
+	if err := commandAdd(cfg); err == nil {
+		t.Error("commandAdd() with no args should error")
+	}
+	if err := commandRemove(cfg, "a", "b"); err == nil {
+		t.Error("commandRemove() with two args should error")
+	}
+}
+
+func TestCommandPartyShowsLevelsAndXP(t *testing.T) {
+	cfg, out := newTestConfig()
+	cfg.pokedex.Add(pokemonFixture("pikachu"))
+	cfg.pokedex.AddToParty("pikachu")
+
+	if err := commandParty(cfg); err != nil {
+		t.Fatalf("commandParty() error = %v", err)
+	}
+
+	text := out.String()
+	if !strings.Contains(text, "pikachu") {
+		t.Errorf("party output missing the member:\n%s", text)
+	}
+	if !strings.Contains(text, "Lv") || !strings.Contains(text, "XP") {
+		t.Errorf("party output should show level and XP:\n%s", text)
+	}
+}
