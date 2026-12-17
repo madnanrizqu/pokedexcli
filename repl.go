@@ -23,6 +23,21 @@ type config struct {
 	// rng is shared so every command draws from one stream, and tests can
 	// inject a fixed seed to make battles and catches reproducible.
 	rng *rand.Rand
+	// savePath is where progress is written; empty disables persistence,
+	// which is what tests want so they never touch the real save file.
+	savePath string
+}
+
+// savePokedex persists progress if a path is configured. A failure is
+// reported as a warning rather than an error: the game action already
+// succeeded, and refusing to report it would be misleading.
+func (c *config) savePokedex() {
+	if c.savePath == "" {
+		return
+	}
+	if err := c.pokedex.Save(c.savePath); err != nil {
+		fmt.Fprintf(c.out, "warning: could not save your pokedex: %v\n", err)
+	}
 }
 
 // errExit is returned by the exit command. The REPL loop treats it as a
@@ -61,6 +76,7 @@ func startRepl(cfg *config) {
 		}
 		err = command.callback(cfg, args...)
 		if err == errExit {
+			cfg.savePokedex() // safety net for anything not saved inline
 			return
 		}
 		if err != nil {

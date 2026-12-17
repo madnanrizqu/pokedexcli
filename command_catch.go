@@ -37,6 +37,7 @@ func commandCatch(cfg *config, args ...string) error {
 				fmt.Fprintf(cfg.out, "%s joined your party\n", res.Name)
 			}
 		}
+		cfg.savePokedex()
 	} else {
 		fmt.Fprintf(cfg.out, "%s escaped!\n", name)
 	}

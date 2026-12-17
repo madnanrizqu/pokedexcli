@@ -28,6 +28,7 @@ func commandEvolve(cfg *config, args ...string) error {
 			return nil
 		}
 		announceEvolution(cfg, oldName, evolved)
+		cfg.savePokedex()
 		return nil
 	}
 
@@ -46,6 +47,7 @@ func commandEvolve(cfg *config, args ...string) error {
 			announceEvolution(cfg, oldName, evolved)
 		}
 	}
+	cfg.savePokedex()
 	return nil
 }
 

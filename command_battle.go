@@ -53,5 +53,6 @@ func commandBattle(cfg *config, args ...string) error {
 	if levels > 0 {
 		fmt.Fprintf(cfg.out, "%s grew to level %d!\n", mon.Name, mon.Level)
 	}
+	cfg.savePokedex()
 	return nil
 }

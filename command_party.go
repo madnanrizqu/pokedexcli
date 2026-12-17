@@ -27,10 +27,15 @@ func commandAdd(cfg *config, args ...string) error {
 	}
 
 	name := args[0]
+	if cfg.pokedex.InParty(name) {
+		fmt.Fprintf(cfg.out, "%s is already in your party\n", name)
+		return nil
+	}
 	if err := cfg.pokedex.AddToParty(name); err != nil {
 		return err
 	}
 	fmt.Fprintf(cfg.out, "%s joined your party\n", name)
+	cfg.savePokedex()
 	return nil
 }
 
@@ -44,5 +49,6 @@ func commandRemove(cfg *config, args ...string) error {
 		return err
 	}
 	fmt.Fprintf(cfg.out, "%s left your party\n", name)
+	cfg.savePokedex()
 	return nil
 }
