@@ -22,6 +22,10 @@ func (p *Pokedex) Get(pokeName string) (Pokemon, bool) {
 	}
 }
 
+func (p *Pokedex) GetAll() map[string]Pokemon {
+	return p.pokemons
+}
+
 type Pokemon struct {
 	Name string
 	Height int
