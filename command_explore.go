@@ -15,7 +15,7 @@ func commandExplore(cfg *config, args ...string) error {
 	if err != nil {
 		return err
 	}
-	
+
 	fmt.Printf("Exploring %s...\n", name)
 	if len(res.PokemonEncounters) == 0 {
 		fmt.Println("No pokemon found :(")

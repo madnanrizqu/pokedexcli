@@ -7,12 +7,12 @@ import (
 
 type cacheEntry struct {
 	createdAt time.Time
-	val []byte
+	val       []byte
 }
 
 type Cache struct {
 	memory map[string]cacheEntry
-	mu *sync.RWMutex
+	mu     *sync.RWMutex
 }
 
 func (c Cache) Add(key string, val []byte) {
@@ -21,7 +21,7 @@ func (c Cache) Add(key string, val []byte) {
 
 	c.memory[key] = cacheEntry{
 		createdAt: time.Now(),
-		val: val,
+		val:       val,
 	}
 }
 
@@ -57,10 +57,10 @@ func (c Cache) reap(interval time.Duration) {
 func NewCache(interval time.Duration) Cache {
 	cache := Cache{
 		memory: map[string]cacheEntry{},
-		mu: &sync.RWMutex{},
+		mu:     &sync.RWMutex{},
 	}
 
 	go cache.reapLoop(interval)
-	
+
 	return cache
 }

@@ -4,19 +4,19 @@ import "testing"
 
 func TestCleanInput(t *testing.T) {
 	cases := []struct {
-		input		string
-		expected	[]string
+		input    string
+		expected []string
 	}{
 		{
-			input: "  hello world  ",
+			input:    "  hello world  ",
 			expected: []string{"hello", "world"},
 		},
 		{
-			input: "helloworld",
+			input:    "helloworld",
 			expected: []string{"helloworld"},
 		},
 		{
-			input: "g ada",
+			input:    "g ada",
 			expected: []string{"g", "ada"},
 		},
 	}
@@ -24,7 +24,7 @@ func TestCleanInput(t *testing.T) {
 	for _, c := range cases {
 		actual := cleanInput(c.input)
 		if len(actual) != len(c.expected) {
-			 t.Fatalf("expected: %v, got: %v", c.expected, actual)
+			t.Fatalf("expected: %v, got: %v", c.expected, actual)
 		}
 		for i := range actual {
 			word := actual[i]

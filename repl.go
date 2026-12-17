@@ -5,6 +5,7 @@ import (
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
 	"io"
+	"math/rand"
 	"os"
 	"strings"
 )
@@ -15,6 +16,9 @@ type config struct {
 	prevUrl       *string
 	pokeapiClient *pokeapi.Client
 	pokedex       *pokedex.Pokedex
+	// rng is shared so every command draws from one stream, and tests can
+	// inject a fixed seed to make battles reproducible.
+	rng *rand.Rand
 }
 
 func startRepl(cfg *config) {
@@ -104,6 +108,11 @@ func getCommands() map[string]cliCommand {
 			name:        "pokedex",
 			description: "List every caught pokemons",
 			callback:    commandPokedex,
+		},
+		"battle": {
+			name:        "battle <your_pokemon> <wild_pokemon>",
+			description: "Fight a wild pokemon with one you have caught",
+			callback:    commandBattle,
 		},
 	}
 }

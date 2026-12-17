@@ -17,7 +17,7 @@ func commandMap(cfg *config, args ...string) error {
 
 	cfg.nextUrl = res.Next
 	cfg.prevUrl = res.Previous
-	
+
 	for _, loc := range res.Results {
 		fmt.Println(loc.Name)
 	}

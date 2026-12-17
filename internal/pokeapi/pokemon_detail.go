@@ -2,9 +2,9 @@ package pokeapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
-	"fmt"
 )
 
 func (c *Client) Pokemon(name string) (RespShallowPokemon, error) {
@@ -16,7 +16,7 @@ func (c *Client) Pokemon(name string) (RespShallowPokemon, error) {
 	}
 
 	cacheRes, hit := c.cache.Get(url)
-	if hit {		
+	if hit {
 		pokemonResp := RespShallowPokemon{}
 		err := json.Unmarshal(cacheRes, &pokemonResp)
 		if err != nil {

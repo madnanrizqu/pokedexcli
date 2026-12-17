@@ -1,10 +1,10 @@
 package pokecache_test
 
 import (
-	"testing"
 	"bytes"
-	"time"
 	"github.com/madnanrizqu/pokedexcli/internal/pokecache"
+	"testing"
+	"time"
 )
 
 func TestCacheGet(t *testing.T) {
@@ -61,7 +61,7 @@ func TestCacheAddOverride(t *testing.T) {
 	val := []byte("hello")
 	key := "aa"
 	cache.Add(key, val)
-	
+
 	valOverride := []byte("world")
 	cache.Add(key, valOverride)
 
@@ -69,7 +69,7 @@ func TestCacheAddOverride(t *testing.T) {
 
 	if !bytes.Equal(result, valOverride) {
 		t.Fatalf("key %v value expected: %v, got: %v", key, valOverride, result)
-	}	
+	}
 }
 
 func TestCacheAddMultipleKeyNotOverride(t *testing.T) {
@@ -78,7 +78,7 @@ func TestCacheAddMultipleKeyNotOverride(t *testing.T) {
 	val := []byte("hello")
 	key := "aa"
 	cache.Add(key, val)
-	
+
 	keySecond := "bb"
 	valSecond := []byte("world")
 	cache.Add(keySecond, valSecond)
@@ -97,5 +97,5 @@ func TestCacheAddMultipleKeyNotOverride(t *testing.T) {
 	}
 	if !bytes.Equal(resultSecond, valSecond) {
 		t.Fatalf("key %v value expected: %v, got: %v", keySecond, valSecond, resultSecond)
-	}		
+	}
 }

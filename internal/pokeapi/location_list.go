@@ -2,9 +2,9 @@ package pokeapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
-	"fmt"
 )
 
 func (c *Client) ListLocations(pageUrl *string) (RespShallowLocations, error) {
@@ -19,7 +19,7 @@ func (c *Client) ListLocations(pageUrl *string) (RespShallowLocations, error) {
 	}
 
 	cacheRes, hit := c.cache.Get(url)
-	if hit {		
+	if hit {
 		locationResp := RespShallowLocations{}
 		err := json.Unmarshal(cacheRes, &locationResp)
 		if err != nil {

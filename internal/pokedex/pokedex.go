@@ -9,7 +9,7 @@ type Pokedex struct {
 }
 
 func (p *Pokedex) Add(res pokeapi.RespShallowPokemon) {
-	pokemon := respShallowPokemonToPokemon(res)
+	pokemon := FromAPI(res)
 	p.pokemons[pokemon.Name] = pokemon
 }
 
@@ -36,7 +36,10 @@ func NewPokedex() *Pokedex {
 	}
 }
 
-func respShallowPokemonToPokemon(res pokeapi.RespShallowPokemon) Pokemon {
+// FromAPI flattens a raw PokeAPI response into the domain's Pokemon type.
+// Exported so callers holding an API response (like a wild pokemon in a
+// battle) can build the same shape as a caught one.
+func FromAPI(res pokeapi.RespShallowPokemon) Pokemon {
 	stats := map[string]int{}
 	for _, s := range res.Stats {
 		stats[s.Stat.Name] = s.BaseStat
