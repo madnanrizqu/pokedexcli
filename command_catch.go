@@ -6,6 +6,9 @@ import (
 	"math/rand"
 )
 
+// maxPokemonBaseExp is Eternatus's base experience, the highest that makes sense.
+const maxPokemonBaseExp = 345.0
+
 func commandCatch(cfg *config, args ...string) error {
 	if len(args) != 1 {
 		return errors.New("you must provide a pokemon name")
@@ -28,12 +31,9 @@ func commandCatch(cfg *config, args ...string) error {
 	return nil
 }
 
-// From Eternatus that has highest base experience that makes sense
-const MaxPokemonBaseExp = 345.0
+func catchPokemon(baseExp int) bool {
+	difficulty := 1.0 - float64(baseExp)/maxPokemonBaseExp
+	luck := rand.Float64()
 
-func catchPokemon(pokemonBaseExp int) bool {
-	pokemonDifficultyFactor := 1.0 - float64(pokemonBaseExp)/MaxPokemonBaseExp
-	luckFactor := rand.Float64()
-
-	return (pokemonDifficultyFactor+luckFactor)/2 > 0.5
+	return difficulty+luck > 1.0
 }

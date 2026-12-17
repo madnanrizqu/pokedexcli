@@ -13,19 +13,19 @@ func commandInspect(cfg *config, args ...string) error {
 	name := args[0]
 	pokemon, ok := cfg.pokedex.Get(name)
 	if !ok {
-		return fmt.Errorf("you have not caught that pokemon")
+		return errors.New("you have not caught that pokemon")
 	}
 
 	fmt.Printf("Name: %v\n", pokemon.Name)
 	fmt.Printf("Height: %v\n", pokemon.Height)
 	fmt.Printf("Weight: %v\n", pokemon.Weight)
-	fmt.Printf("Stats: \n")
+	fmt.Println("Stats:")
 	for k, v := range pokemon.Stats {
 		fmt.Printf("   - %s: %v\n", k, v)
 	}
-	fmt.Printf("Types: \n")
+	fmt.Println("Types:")
 	for _, v := range pokemon.Types {
-		fmt.Printf("   - %v \n", v)
+		fmt.Printf("   - %v\n", v)
 	}
 
 	return nil
