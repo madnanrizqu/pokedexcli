@@ -8,7 +8,7 @@ import (
 )
 
 func (c *Client) Pokemon(name string) (RespShallowPokemon, error) {
-	url := baseURL + "/pokemon/" + name
+	url := c.baseURL + "/pokemon/" + name
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {

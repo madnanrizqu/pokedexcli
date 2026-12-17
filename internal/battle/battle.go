@@ -60,6 +60,8 @@ func Damage(attacker, defender Fighter, rng *rand.Rand) int {
 	}
 
 	dmg := int(base * variance * crit)
+	// Defensive: the formula's +2 term means this can never fire today, but
+	// it keeps a future edit to the formula from stalling a battle at 0 damage.
 	if dmg < 1 {
 		return 1
 	}
@@ -85,6 +87,8 @@ func Fight(a, b Fighter, rng *rand.Rand, log io.Writer) (Fighter, error) {
 	for turn := 1; turn <= maxTurns; turn++ {
 		for _, pair := range [][2]*Fighter{{first, second}, {second, first}} {
 			attacker, defender := pair[0], pair[1]
+			// Defensive: Fight returns as soon as anyone faints, so an
+			// attacker is never already down when its turn starts.
 			if attacker.Fainted() {
 				continue
 			}

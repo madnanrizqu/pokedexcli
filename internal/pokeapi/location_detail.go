@@ -8,7 +8,7 @@ import (
 )
 
 func (c *Client) Location(name string) (RespShallowLocation, error) {
-	url := baseURL + "/location-area/" + name
+	url := c.baseURL + "/location-area/" + name
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -20,7 +20,7 @@ func (c *Client) Location(name string) (RespShallowLocation, error) {
 		locationResp := RespShallowLocation{}
 		err := json.Unmarshal(cacheRes, &locationResp)
 		if err != nil {
-			return RespShallowLocation{}, nil
+			return RespShallowLocation{}, err
 		}
 		return locationResp, nil
 	}

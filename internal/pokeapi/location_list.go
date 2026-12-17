@@ -8,7 +8,7 @@ import (
 )
 
 func (c *Client) ListLocations(pageUrl *string) (RespShallowLocations, error) {
-	url := baseURL + "/location-area"
+	url := c.baseURL + "/location-area"
 	if pageUrl != nil {
 		url = *pageUrl
 	}
@@ -23,7 +23,7 @@ func (c *Client) ListLocations(pageUrl *string) (RespShallowLocations, error) {
 		locationResp := RespShallowLocations{}
 		err := json.Unmarshal(cacheRes, &locationResp)
 		if err != nil {
-			return RespShallowLocations{}, nil
+			return RespShallowLocations{}, err
 		}
 		return locationResp, nil
 	}

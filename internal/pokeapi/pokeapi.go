@@ -1,5 +1,5 @@
 package pokeapi
 
 const (
-	baseURL = "https://pokeapi.co/api/v2"
+	defaultBaseURL = "https://pokeapi.co/api/v2"
 )
