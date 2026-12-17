@@ -1,10 +1,10 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
+	"io"
 	"os"
 	"strings"
 )
@@ -18,12 +18,19 @@ type config struct {
 }
 
 func startRepl(cfg *config) {
-	scanner := bufio.NewScanner(os.Stdin)
+	reader := newLineReader(os.Stdin, os.Stdout)
 	for {
-		fmt.Print("Pokedex > ")
-		scanner.Scan()
+		line, err := reader.readLine()
+		if err == io.EOF {
+			fmt.Println()
+			return
+		}
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
 
-		words := cleanInput(scanner.Text())
+		words := cleanInput(line)
 		if len(words) == 0 {
 			continue
 		}
@@ -38,7 +45,7 @@ func startRepl(cfg *config) {
 		if len(words) > 1 {
 			args = words[1:]
 		}
-		err := command.callback(cfg, args...)
+		err = command.callback(cfg, args...)
 		if err != nil {
 			fmt.Println(err)
 		}
