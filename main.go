@@ -8,12 +8,12 @@ import (
 
 func main() {
 	client := pokeapi.NewClient(5*time.Second, 5*time.Minute)
-	pokedex := pokedex.NewPokedex()
+	dex := pokedex.NewPokedex()
 
 	cfg := &config{
 		Commands:      getCommands(),
 		pokeapiClient: client,
-		pokedex:       pokedex,
+		pokedex:       dex,
 	}
 	startRepl(cfg)
 }

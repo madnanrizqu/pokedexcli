@@ -13,8 +13,8 @@ type config struct {
 	Commands      map[string]cliCommand
 	nextUrl       *string
 	prevUrl       *string
-	pokeapiClient pokeapi.Client
-	pokedex       pokedex.Pokedex
+	pokeapiClient *pokeapi.Client
+	pokedex       *pokedex.Pokedex
 }
 
 func startRepl(cfg *config) {

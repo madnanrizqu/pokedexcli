@@ -15,11 +15,7 @@ func (p *Pokedex) Add(res pokeapi.RespShallowPokemon) {
 
 func (p *Pokedex) Get(pokeName string) (Pokemon, bool) {
 	v, ok := p.pokemons[pokeName]
-	if ok {
-		return v, true
-	} else {
-		return Pokemon{}, false
-	}
+	return v, ok
 }
 
 func (p *Pokedex) GetAll() map[string]Pokemon {
@@ -34,8 +30,8 @@ type Pokemon struct {
 	Types  []string
 }
 
-func NewPokedex() Pokedex {
-	return Pokedex{
+func NewPokedex() *Pokedex {
+	return &Pokedex{
 		pokemons: map[string]Pokemon{},
 	}
 }
@@ -46,7 +42,7 @@ func respShallowPokemonToPokemon(res pokeapi.RespShallowPokemon) Pokemon {
 		stats[s.Stat.Name] = s.BaseStat
 	}
 
-	types := []string{}
+	var types []string
 	for _, t := range res.Types {
 		types = append(types, t.Type.Name)
 	}

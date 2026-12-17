@@ -11,8 +11,8 @@ type Client struct {
 	cache      pokecache.Cache
 }
 
-func NewClient(timeout, cacheInterval time.Duration) Client {
-	return Client{
+func NewClient(timeout, cacheInterval time.Duration) *Client {
+	return &Client{
 		httpClient: http.Client{
 			Timeout: timeout,
 		},
