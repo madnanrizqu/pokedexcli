@@ -20,20 +20,22 @@ func commandCatch(cfg *config, args ...string) error {
 		return err
 	}
 
-	fmt.Printf("Throwing a Pokeball at %s...\n", name)
-	if catchPokemon(res.BaseExperience) {
-		fmt.Printf("%s was caught!\n", name)
+	fmt.Fprintf(cfg.out, "Throwing a Pokeball at %s...\n", name)
+	if catchPokemon(res.BaseExperience, cfg.rng) {
+		fmt.Fprintf(cfg.out, "%s was caught!\n", name)
 		cfg.pokedex.Add(res)
 	} else {
-		fmt.Printf("%s escaped!\n", name)
+		fmt.Fprintf(cfg.out, "%s escaped!\n", name)
 	}
 
 	return nil
 }
 
-func catchPokemon(baseExp int) bool {
+// catchPokemon decides whether a throw succeeds. The rng is passed in rather
+// than using the global source so tests can pin a seed and assert outcomes.
+func catchPokemon(baseExp int, rng *rand.Rand) bool {
 	difficulty := 1.0 - float64(baseExp)/maxPokemonBaseExp
-	luck := rand.Float64()
+	luck := rng.Float64()
 
 	return difficulty+luck > 1.0
 }

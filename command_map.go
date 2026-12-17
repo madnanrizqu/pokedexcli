@@ -19,7 +19,7 @@ func commandMap(cfg *config, args ...string) error {
 	cfg.prevUrl = res.Previous
 
 	for _, loc := range res.Results {
-		fmt.Println(loc.Name)
+		fmt.Fprintln(cfg.out, loc.Name)
 	}
 
 	return nil
@@ -39,7 +39,7 @@ func commandMapB(cfg *config, args ...string) error {
 	cfg.prevUrl = res.Previous
 
 	for _, loc := range res.Results {
-		fmt.Println(loc.Name)
+		fmt.Fprintln(cfg.out, loc.Name)
 	}
 
 	return nil

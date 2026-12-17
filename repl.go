@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
@@ -16,21 +17,30 @@ type config struct {
 	prevUrl       *string
 	pokeapiClient *pokeapi.Client
 	pokedex       *pokedex.Pokedex
+	// out is where every command prints. It is a field rather than a direct
+	// os.Stdout reference so tests can pass a buffer and assert on output.
+	out io.Writer
 	// rng is shared so every command draws from one stream, and tests can
-	// inject a fixed seed to make battles reproducible.
+	// inject a fixed seed to make battles and catches reproducible.
 	rng *rand.Rand
 }
 
+// errExit is returned by the exit command. The REPL loop treats it as a
+// normal shutdown; returning it instead of calling os.Exit keeps the process
+// (and any deferred cleanup, like restoring the terminal) under the caller's
+// control, which is what makes the loop testable.
+var errExit = errors.New("exit requested")
+
 func startRepl(cfg *config) {
-	reader := newLineReader(os.Stdin, os.Stdout)
+	reader := newLineReader(os.Stdin, cfg.out)
 	for {
 		line, err := reader.readLine()
 		if err == io.EOF {
-			fmt.Println()
+			fmt.Fprintln(cfg.out)
 			return
 		}
 		if err != nil {
-			fmt.Println(err)
+			fmt.Fprintln(cfg.out, err)
 			return
 		}
 
@@ -40,8 +50,8 @@ func startRepl(cfg *config) {
 		}
 
 		command, ok := cfg.Commands[words[0]]
-		if ok == false {
-			fmt.Println("Unknown command")
+		if !ok {
+			fmt.Fprintln(cfg.out, "Unknown command")
 			continue
 		}
 
@@ -50,8 +60,11 @@ func startRepl(cfg *config) {
 			args = words[1:]
 		}
 		err = command.callback(cfg, args...)
+		if err == errExit {
+			return
+		}
 		if err != nil {
-			fmt.Println(err)
+			fmt.Fprintln(cfg.out, err)
 		}
 	}
 }

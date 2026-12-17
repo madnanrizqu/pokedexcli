@@ -1,13 +1,10 @@
 package main
 
-import (
-	"fmt"
-	"os"
-)
+import "fmt"
 
 func commandExit(cfg *config, args ...string) error {
-	fmt.Println("Closing the Pokedex... Goodbye!")
-	os.Exit(0)
-
-	return nil
+	fmt.Fprintln(cfg.out, "Closing the Pokedex... Goodbye!")
+	// Returning a sentinel instead of calling os.Exit keeps deferred
+	// cleanup (terminal restore, cache flush) running in the caller.
+	return errExit
 }

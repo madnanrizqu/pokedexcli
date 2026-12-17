@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"os"
 
 	"github.com/madnanrizqu/pokedexcli/internal/battle"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
@@ -31,15 +30,15 @@ func commandBattle(cfg *config, args ...string) error {
 	yourFighter := battle.NewFighter(yours.Name, yours.Stats)
 	wildFighter := battle.NewFighter(wild.Name, wild.Stats)
 
-	winner, err := battle.Fight(yourFighter, wildFighter, cfg.rng, os.Stdout)
+	winner, err := battle.Fight(yourFighter, wildFighter, cfg.rng, cfg.out)
 	if err != nil {
 		return err
 	}
 
 	if winner.Name == yourFighter.Name {
-		fmt.Printf("%s won the battle!\n", winner.Name)
+		fmt.Fprintf(cfg.out, "%s won the battle!\n", winner.Name)
 	} else {
-		fmt.Printf("%s lost the battle...\n", yourFighter.Name)
+		fmt.Fprintf(cfg.out, "%s lost the battle...\n", yourFighter.Name)
 	}
 	return nil
 }

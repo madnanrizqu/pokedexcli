@@ -11,9 +11,9 @@ func commandPokedex(cfg *config, args ...string) error {
 		return errors.New("you have not caught any pokemon")
 	}
 
-	fmt.Println("Your Pokedex: ")
-	for k := range pokemons {
-		fmt.Printf("  - %v\n", k)
+	fmt.Fprintln(cfg.out, "Your Pokedex: ")
+	for _, name := range sortedKeys(pokemons) {
+		fmt.Fprintf(cfg.out, "  - %v\n", name)
 	}
 
 	return nil

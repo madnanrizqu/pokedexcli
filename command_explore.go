@@ -16,14 +16,14 @@ func commandExplore(cfg *config, args ...string) error {
 		return err
 	}
 
-	fmt.Printf("Exploring %s...\n", name)
+	fmt.Fprintf(cfg.out, "Exploring %s...\n", name)
 	if len(res.PokemonEncounters) == 0 {
-		fmt.Println("No pokemon found :(")
-		fmt.Println("Pick another location by using map command")
+		fmt.Fprintln(cfg.out, "No pokemon found :(")
+		fmt.Fprintln(cfg.out, "Pick another location by using map command")
 	}
-	fmt.Println("Found Pokemon:")
+	fmt.Fprintln(cfg.out, "Found Pokemon:")
 	for _, enc := range res.PokemonEncounters {
-		fmt.Printf("- %s\n", enc.Pokemon.Name)
+		fmt.Fprintf(cfg.out, "- %s\n", enc.Pokemon.Name)
 	}
 
 	return nil

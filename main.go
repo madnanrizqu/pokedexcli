@@ -4,6 +4,7 @@ import (
 	"github.com/madnanrizqu/pokedexcli/internal/pokeapi"
 	"github.com/madnanrizqu/pokedexcli/internal/pokedex"
 	"math/rand"
+	"os"
 	"time"
 )
 
@@ -15,6 +16,7 @@ func main() {
 		Commands:      getCommands(),
 		pokeapiClient: client,
 		pokedex:       dex,
+		out:           os.Stdout,
 		rng:           rand.New(rand.NewSource(time.Now().UnixNano())),
 	}
 	startRepl(cfg)
